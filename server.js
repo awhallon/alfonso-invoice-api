@@ -25,6 +25,7 @@ const server = http.createServer((req, res) => {
           hostname: 'api.anthropic.com',
           path: '/v1/messages',
           method: 'POST',
+          timeout: 60000,
           headers: {
             'Content-Type': 'application/json',
             'x-api-key': ANTHROPIC_API_KEY,
@@ -43,6 +44,11 @@ const server = http.createServer((req, res) => {
           res.writeHead(500, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: e.message }));
         });
+        apiReq.setTimeout(60000, () => {
+          apiReq.destroy();
+          res.writeHead(504, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Request timeout' }));
+        });
         apiReq.write(JSON.stringify(payload));
         apiReq.end();
       } catch (e) {
@@ -59,3 +65,8 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+// Keep-alive ping every 14 minutes to prevent Render free tier spindown
+setInterval(() => {
+  http.get(`http://localhost:${PORT}/`, () => {});
+}, 14 * 60 * 1000);
