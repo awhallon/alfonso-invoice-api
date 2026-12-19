@@ -21,6 +21,7 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const payload = JSON.parse(body);
+        payload.model = 'claude-sonnet-5-5';
         const options = {
           hostname: 'api.anthropic.com',
           path: '/v1/messages',
